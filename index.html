@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة Puzzle</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff8a00, #ff3d00);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    direction: rtl;
+    color: white;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 28px;
+    animation: glow 1.5s infinite alternate;
+    margin-bottom: 20px;
+  }
+
+  @keyframes glow {
+    0% { text-shadow: 0 0 5px #fff; }
+    50% { text-shadow: 0 0 20px #fff; }
+    100% { text-shadow: 0 0 5px #fff; }
+  }
+
+  #board {
+    width: 400px;
+    height: 400px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 2px;
+    margin-bottom: 20px;
+    perspective: 1000px;
+  }
+
+  .piece {
+    width: 100%;
+    height: 100%;
+    background-size: 400px 400px;
+    cursor: pointer;
+    transition: transform 0.5s ease;
+    transform-style: preserve-3d;
+  }
+
+  button {
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+    background: white;
+    color: #ff3d00;
+  }
+
+  button:hover {
+    background: #ffe0cc;
+  }
+
+  #message {
+    margin-top: 20px;
+    font-size: 18px;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div>
+  <h1>لعيون غيثة كتكوتي 😊💗</h1>
+  <div id="board"></div>
+  <button id="nextBtn">المرحلة التالية</button>
+  <div id="message"></div>
+</div>
+
+<script>
+const images = ["stage1.png","stage2.png","stage3.png","stage4.png","stage5.png"];
+let level = 0;
+const board = document.getElementById("board");
+const message = document.getElementById("message");
+const nextBtn = document.getElementById("nextBtn");
+
+function createBoard() {
+  board.innerHTML = "";
+  message.textContent = "";
+
+  const pieceSize = 400 / 3; // مقسمة على 3x3
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      const piece = document.createElement("div");
+      piece.className = "piece";
+      piece.style.backgroundImage = `url(${images[level]})`;
+      piece.style.backgroundPosition = `-${x*pieceSize}px -${y*pieceSize}px`;
+
+      // زاوية عشوائية أولية 0, 90, 180, 270
+      let rot = [0,90,180,270][Math.floor(Math.random()*4)];
+      piece.dataset.rotation = rot;
+      piece.style.transform = `rotate(${rot}deg)`;
+
+      piece.onclick = () => {
+        rot = (rot + 90) % 360;
+        piece.dataset.rotation = rot;
+        piece.style.transform = `rotate(${rot}deg)`;
+        checkCompletion();
+      }
+
+      board.appendChild(piece);
+    }
+  }
+}
+
+// تحقق من اكتمال المرحلة
+function checkCompletion() {
+  const pieces = document.querySelectorAll(".piece");
+  let complete = true;
+  pieces.forEach(p=>{
+    if(p.dataset.rotation != "0") complete = false;
+  });
+  if(complete){
+    message.innerHTML = "🎉 bravo bntiii 🥳✨<br>اذا عجباتك نكملك بزاف تصاور عويناتي 💗🫂<br>I love uuuuuuuuuuuuuuu 💋";
+  }
+}
+
+nextBtn.onclick = () => {
+  level++;
+  if(level >= images.length){
+    alert("🎊 خلصت كل المراحل!");
+    level = 0;
+  }
+  createBoard();
+}
+
+createBoard();
+</script>
+
+</body>
+</html>
